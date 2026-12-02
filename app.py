@@ -86,7 +86,8 @@ def default_att():
 
 def load_remote(key):
     r = requests.get(URL, headers=HDR, params={"user_key": f"eq.{key}", "select": "data"}, timeout=10)
-    r.raise_for_status()
+    if not r.ok:
+        raise RuntimeError(f"Erro {r.status_code} do Supabase: {r.text[:300]}")
     rows = r.json()
     return rows[0]["data"] if rows else None
 
@@ -128,8 +129,9 @@ if "key" not in st.session_state:
             key = hashlib.sha256(("stitchfc:" + code).encode()).hexdigest()
             try:
                 data = load_remote(key)
-            except Exception:
+            except Exception as e:
                 st.error("Não consegui ligar à base de dados. Verifica os «secrets» no Streamlit.")
+                st.code(f"{type(e).__name__}: {e}")
                 st.stop()
             st.session_state.update(key=key, data=data or default_data(), ver=0,
                                     loaded_at=time.time(), sync_ok=True)
