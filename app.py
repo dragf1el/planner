@@ -19,6 +19,11 @@ HDR = {"apikey": KEY, "Content-Type": "application/json"}
 if not KEY.startswith("sb_"):  # chaves novas (sb_secret_...) só usam o apikey
     HDR["Authorization"] = f"Bearer {KEY}"
 
+if "xxxx" in URL or "a_tua" in KEY or not KEY.strip():
+    st.error("Os Secrets ainda têm os valores de exemplo. Em Manage app > Settings > Secrets, "
+             "cola o Project URL e a chave service_role verdadeiros do teu projeto Supabase.")
+    st.stop()
+
 RANKS = ["Reserva", "Titular", "Craque", "Capitão", "Lenda"]
 AVATARS = ["👟", "⚽", "🥅", "👽", "🏆"]
 MOODS = ["😄", "🙂", "😐", "😕", "😢"]
