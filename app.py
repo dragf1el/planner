@@ -8,9 +8,14 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-import psycopg
-from psycopg.rows import dict_row
 import streamlit as st
+
+try:  # o PostgreSQL é opcional: sem a biblioteca, a app usa SQLite
+    import psycopg
+    from psycopg.rows import dict_row
+except ImportError:
+    psycopg = None
+    dict_row = None
 
 import agenda
 import apoio
@@ -34,6 +39,10 @@ def _obter_config(chave: str, secao: str | None = None, default: str = "") -> st
 DB_URL = _obter_config("DATABASE_URL", default="")
 SQLITE_PATH = Path(__file__).with_name("diario_leitura.db")
 USAR_POSTGRES = bool(DB_URL)
+
+if USAR_POSTGRES and psycopg is None:
+    st.error("Falta a biblioteca `psycopg`. Acrescenta `psycopg[binary]` ao requirements.txt.")
+    st.stop()
 PH = "%s" if USAR_POSTGRES else "?"  # placeholder das queries
 
 LIVROS_POR_PRATELEIRA = 8
@@ -585,4 +594,5 @@ elif pagina == "Aniversários":
 elif pagina == "Apoio":
     apoio.tab_apoio(get_connection, PH)
 elif pagina == "Conquistas":
+    jogo.pagina_conquistas(db_jogo)
     jogo.pagina_conquistas(db_jogo)
